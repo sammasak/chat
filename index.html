@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BitNet Chat · 2B in your browser</title>
+    <meta
+      name="description"
+      content="Microsoft's BitNet b1.58 2B running 100% in your browser via WebAssembly. Zero server."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◧</span>
+        <div>
+          <div class="brand-title">BitNet Chat</div>
+          <div class="brand-sub">2B ternary LLM · 100% in-browser · zero server</div>
+        </div>
+      </div>
+      <div class="status" id="status" data-state="init">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">starting…</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: config panel -->
+      <aside class="config" aria-label="Model configuration">
+        <h2 class="panel-title">Configuration</h2>
+
+        <label class="field">
+          <span class="field-label">Model</span>
+          <select id="modelSelect" class="model-select"></select>
+          <div class="field-note">switching reloads the model & clears the chat</div>
+        </label>
+
+        <label class="field">
+          <span class="field-label">System prompt</span>
+          <textarea id="systemPrompt" rows="3">You are a helpful, concise assistant.</textarea>
+          <div class="field-note">changing it starts a fresh conversation (it's cached)</div>
+        </label>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Temperature</span>
+            <span class="field-value" id="temperatureValue">0.70</span>
+          </div>
+          <input type="range" id="temperature" min="0" max="2" step="0.05" value="0.7" />
+          <div class="field-note">range 0.0–2.0 · 0 = greedy / deterministic</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Top-k</span>
+            <span class="field-value" id="topKValue">40</span>
+          </div>
+          <input type="range" id="topK" min="0" max="100" step="1" value="40" />
+          <div class="field-note">range 0–100 · 0 = disabled</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Top-p</span>
+            <span class="field-value" id="topPValue">0.95</span>
+          </div>
+          <input type="range" id="topP" min="0" max="1" step="0.05" value="0.95" />
+          <div class="field-note">range 0.0–1.0 · 1.0 = disabled</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Repeat penalty</span>
+            <span class="field-value" id="repeatPenaltyValue">1.20</span>
+          </div>
+          <input type="range" id="repeatPenalty" min="1" max="2" step="0.05" value="1.2" />
+          <div class="field-note">range 1.0–2.0 · 1.0 = off</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Max new tokens</span>
+            <span class="field-value" id="maxTokensValue">96</span>
+          </div>
+          <input type="range" id="maxTokens" min="1" max="256" step="1" value="96" />
+          <div class="field-note">range 1–256</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Seed</span>
+          </div>
+          <div class="seed-row">
+            <input type="number" id="seed" min="0" step="1" value="42" />
+            <button type="button" id="randomSeed" class="mini-btn" title="Randomize seed">🎲</button>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="randomEachMessage" checked />
+            <span>random each message</span>
+          </label>
+        </div>
+
+        <div class="model-info">
+          <div class="model-info-title">Model</div>
+          <p>
+            <strong id="modelName">BitNet b1.58 2B-4T</strong>
+            <span class="model-badge" id="modelParams">2B</span>
+            <span class="model-badge" id="modelSize">880 MB</span>
+          </p>
+          <p id="modelDesc">
+            I2_S ternary weights (W1.58A8, 1.58 bits/weight) · Q8_0 embedding.
+          </p>
+          <p>Running 100% in your browser via WebAssembly (bitnet-rs), zero server.</p>
+          <p class="model-ctx">Context length: <span id="ctxLen">—</span> tokens</p>
+        </div>
+      </aside>
+
+      <!-- RIGHT: chat -->
+      <section class="chat" aria-label="Chat">
+        <div class="messages" id="messages">
+          <div class="empty-hint" id="emptyHint">
+            <div class="empty-emoji">◧</div>
+            <p>Ask BitNet anything. Every token is generated locally in your browser.</p>
+          </div>
+        </div>
+
+        <div class="live-metrics" id="liveMetrics" hidden></div>
+
+        <div class="composer">
+          <div class="composer-row">
+            <textarea
+              id="input"
+              rows="1"
+              placeholder="Send a message…  (Enter to send · Shift+Enter for newline)"
+            ></textarea>
+            <button id="send" class="send-btn" disabled>Send</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
